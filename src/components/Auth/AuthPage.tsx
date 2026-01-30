@@ -14,7 +14,7 @@ export default function AuthPage() {
             <Logo size="large" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            {mode === 'login' ? '歡迎回來' : '加入肌本盤'}
+            {mode === 'login' ? '歡迎光臨' : '加入肌本盤'}
           </h1>
           <p className="text-gray-600">
             {mode === 'login'
