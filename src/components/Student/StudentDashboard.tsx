@@ -12,6 +12,7 @@ export default function StudentDashboard() {
   const [coaches, setCoaches] = useState<CoachWithProfile[]>([]);
   const [selectedCoach, setSelectedCoach] = useState<CoachWithProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [debugInfo, setDebugInfo] = useState<any>(null);
 
   const fetchCoaches = async () => {
     setLoading(true);
@@ -23,8 +24,25 @@ export default function StudentDashboard() {
         availability(*)
       `);
 
+    console.log('Fetching coaches result:', { coachesData, error });
+
     if (!error && coachesData) {
-      setCoaches(coachesData as unknown as CoachWithProfile[]);
+      // Filter out coaches with missing profile data to prevent crashes
+      const validCoaches = coachesData.filter((coach: any) => {
+        const hasProfile = !!coach.profiles;
+        return hasProfile;
+      });
+      setDebugInfo({
+        source: 'fetchCoaches',
+        totalRawRecords: coachesData.length,
+        validRecords: validCoaches.length,
+        firstRawRecord: coachesData[0] || 'No data',
+        error: error
+      });
+      setCoaches(validCoaches as unknown as CoachWithProfile[]);
+    } else {
+      console.error('Error fetching coaches:', error);
+      setDebugInfo({ error });
     }
     setLoading(false);
   };
@@ -80,6 +98,17 @@ export default function StudentDashboard() {
             <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-gray-900 mb-2">目前沒有教練</h3>
             <p className="text-gray-600">請稍後再回來查看</p>
+
+            {/* Debug Info Section */}
+            <div className="mt-8 p-4 bg-gray-100 rounded-lg text-left max-w-2xl mx-auto">
+              <h4 className="text-sm font-bold text-gray-700 mb-2">Debug Information (請截圖提供給開發人員)</h4>
+              <p className="text-xs text-gray-500 mb-2">
+                如果這裡顯示 "profiles: null"，代表資料庫權限(RLS)尚未修復。
+              </p>
+              <pre className="text-xs font-mono text-gray-800 bg-white p-4 rounded border overflow-auto max-h-64">
+                {JSON.stringify(debugInfo, null, 2)}
+              </pre>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
